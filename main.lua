@@ -8,12 +8,16 @@ local sprites = require("sprites")
 local watch = require("watch")
 local chosen
 local enemySprite = sprites.new("sprites/en1.png", 5, 7)
+local music = require("music")
 
 function love.load()
   route.clear(monster.col, monster.row)
+  music.load("select", "music/select.wav")
+  music.load("battle", "music/battle.wav")
 end
 
 function love.update(dt)
+  music.play(watch.open and "select" or "battle")
   watch.update(dt)
   if  monster.update(dt) then
     route.clear(monster.col, monster.row)
@@ -80,11 +84,11 @@ end
 function love.draw()
   love.graphics.clear(0.55, 0.5, 0.6)
   if watch.open then watch.draw() return  end
-  grid.draw()
+  grid.draw() --grid, hl
   for i, tile in ipairs(route.tiles) do
     grid.hl(tile.col, tile.row)
   end
-  love.graphics.setColor(0, 0, 0)
+  love.graphics.setColor(0, 0, 0) --4 names
     for _, tile in ipairs(route.tiles) do
       if tile.move then
         local x = grid.x + (tile.col - 1) * grid.size
@@ -99,7 +103,7 @@ function love.draw()
   if chosen.sprite then
     sprites.draw(chosen.sprite,  x-32, y-32, 2)
   else
-    love.graphics.circle("fill", x, y, 20)
+    love.graphics.circle("fill", x, y, 20) --backup
   end
   love.graphics.setColor(chosen.color)
   love.graphics.print(monster.action or "", x - 15, y-45)
