@@ -3,11 +3,11 @@ local grid = require("grid")
 local route = require("route")
 local moves = require("moves")
 local monster = require("monster")
+local enemy = require("enemy")
 
 function love.load()
   route.clear(monster.col, monster.row)
 end
-
 
 function love.update(dt)
   if  monster.update(dt) then
@@ -16,6 +16,7 @@ function love.update(dt)
 end
 
 function love.keypressed(key)
+  if enemy.hp == 0 or monster.hp == 0 then return end
   if monster.busy() then return end
   local move = moves[tonumber(key)]
   if key == "return" then
@@ -26,6 +27,7 @@ function love.keypressed(key)
 end
 
 function love.mousepressed(px, py, button)
+  if enemy.hp == 0 or monster.hp == 0 then return end
   if monster.busy() then return end
   if button == 1 then
     local col, row = grid.tileAt(px, py)
@@ -40,6 +42,7 @@ function love.draw()
   grid.draw()
   for i, tile in ipairs(route.tiles) do
     grid.hl(tile.col, tile.row)
+  end
   love.graphics.setColor(0, 0, 0)
     for _, tile in ipairs(route.tiles) do
       if tile.move then
@@ -49,12 +52,24 @@ function love.draw()
         end
       end
     love.graphics.print("Energy: " .. route.energy - route.used(), 20, 20)
-    end
   local x = grid.x + (monster.col - 1) * grid.size + 30
   local y = grid.y + (monster.row - 1) * grid.size + 30
   love.graphics.setColor(0.2, 0.3, 0.8)
   love.graphics.circle("fill", x, y, 20)
   love.graphics.print(monster.action or "", x - 15, y - 45)
+
+  local ex = grid.x + (enemy.col - 1) * grid.size + 30
+  local ey = grid.y + (enemy.row - 1) * grid.size + 30
+  love.graphics.setColor(0.7, 0.1, 0.1)
+  if enemy.hp > 0 then love.graphics.circle("fill", ex, ey, 20) end
+  love.graphics.print("Enemy HP: " .. enemy.hp, 20, 40)
+  love.graphics.print("Your HP: " .. monster.hp, 20, 60)
+  if enemy.hp == 0 then
+    love.graphics.print("You win!!", 360, 60)
+
+  elseif monster.hp == 0 then
+    love.graphics.print("You lose!!!", 360, 60)
+  end
 end
 
 --to check--- faahhhh ddddd idk iis my name,, my job is to make gams, also ps. i am a worm

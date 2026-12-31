@@ -1,6 +1,6 @@
 # Victor Star
 
-[![Victor Star](https://cupid.hackclub.com/api/games/mzwnk43ej9/thumbnail.png?v=2b7b45cefa83)](https://cupid.hackclub.com/play/mzwnk43ej9)
+[![Victor Star](https://cupid.hackclub.com/api/games/mzwnk43ej9/thumbnail.png?v=1904189f3495)](https://cupid.hackclub.com/play/mzwnk43ej9)
 
 **[Play it on Cupid](https://cupid.hackclub.com/play/mzwnk43ej9)**
 
