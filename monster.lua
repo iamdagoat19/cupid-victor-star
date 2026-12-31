@@ -16,15 +16,16 @@ function monster.update(dt)
   if timer < 0.5 then return end
   timer = 0
 local tile = path[step]
-  if tile then 
+  if tile then
     monster.col, monster.row = tile.col, tile.row
     monster.action = tile.move and tile.move.name
     if tile.move then enemy.hit(tile.move, monster.col, monster.row) end
     enemy.step(monster)
+    if monster.hp == 0 then step = #path + 1 end
     step = step + 1
   else
     path, monster.action = nil, nil
-    
+
     return true
   end
 end

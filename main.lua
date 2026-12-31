@@ -4,8 +4,10 @@ local route = require("route")
 local moves = require("moves")
 local monster = require("monster")
 local enemy = require("enemy")
+local sprites = require("sprites")
 local watch = require("watch")
 local chosen
+local enemySprite = sprites.new("sprites/en1.png", 5, 7)
 
 function love.load()
   route.clear(monster.col, monster.row)
@@ -44,7 +46,7 @@ function love.keypressed(key)
     watch.open = true
     return
   end
-  
+
   if key == "t" and not monster.busy() then watch.open = true return end
   if key == "r" and not monster.busy() then restart() return end
   if enemy.hp == 0 or monster.hp == 0 then return end
@@ -94,14 +96,20 @@ function love.draw()
   local x = grid.x + (monster.col - 1) * grid.size + 30
   local y = grid.y + (monster.row - 1) * grid.size + 30
   love.graphics.setColor(chosen.color)
-  love.graphics.circle("fill", x, y, 20)
-  love.graphics.print(monster.action or "", x - 15, y - 45)
+  if chosen.sprite then
+    sprites.draw(chosen.sprite,  x-32, y-32, 2)
+  else
+    love.graphics.circle("fill", x, y, 20)
+  end
+  love.graphics.setColor(chosen.color)
+  love.graphics.print(monster.action or "", x - 15, y-45)
 
   local ex = grid.x + (enemy.col - 1) * grid.size + 30
   local ey = grid.y + (enemy.row - 1) * grid.size + 30
   love.graphics.setColor(0.7, 0.1, 0.1)
 
-  if enemy.hp > 0 then love.graphics.circle("fill", ex, ey, 20) end
+  if enemy.hp > 0 then sprites.draw(enemySprite, ex - 32, ey - 32, 2) end
+  love.graphics.setColor(0.7, 0.1, 0.1)
   love.graphics.print("Enemy HP: " .. enemy.hp, 20, 40)
   love.graphics.print("Your HP: " .. monster.hp, 20, 60)
 
@@ -127,7 +135,7 @@ function love.draw()
   if enemy.hp == 0 and level < #levels then
     love.graphics.print("Press N for the next fight", 320, 80)
   end --level
-  
+
   if enemy.hp == 0 then
     love.graphics.print("You win!!", 360, 60)
   elseif monster.hp == 0 then
