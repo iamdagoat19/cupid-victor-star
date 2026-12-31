@@ -4,28 +4,52 @@ local route = require("route")
 local moves = require("moves")
 local monster = require("monster")
 local enemy = require("enemy")
+local watch = require("watch")
+local chosen
 
 function love.load()
   route.clear(monster.col, monster.row)
 end
 
 function love.update(dt)
+  watch.update(dt)
   if  monster.update(dt) then
     route.clear(monster.col, monster.row)
   end
 end
 
+local level = 1
+local levels = {
+  { col = 6, row = 3, hp = 10, damage = 2},
+  {col = 8, row = 1, hp = 14, damage = 2 },
+  { col = 8, row = 6, hp = 18, damage = 3},
+}
+
 local function restart()
-  monster.col, monster.row, monster.hp = 1, 3,10
-  enemy.col, enemy.row, enemy.hp = 6, 3, 10
-  route.clear(monster.col, monster.row)  
+  monster.col, monster.row, monster.hp = 1, 3, chosen.hp
+  local l = levels[level]
+  enemy.col, enemy.row, enemy.hp, enemy.damage = l.col, l.row, l.hp, l.damage
+  route.energy = chosen.energy
+  route.clear(monster.col, monster.row)
 end
 
 function love.keypressed(key)
+  if watch.open then
+    if key == "left" then watch.turn(-1) end
+    if key == "right" then watch.turn(1) end
+    return
+  end
+  if key == "n" and enemy.hp == 0 and level < #levels and not monster.busy() then
+    level = level + 1
+    watch.open = true
+    return
+  end
+  
+  if key == "t" and not monster.busy() then watch.open = true return end
   if key == "r" and not monster.busy() then restart() return end
   if enemy.hp == 0 or monster.hp == 0 then return end
   if monster.busy() then return end
-  local move = moves[tonumber(key)]
+  local move = moves[chosen.moves[tonumber(key)]]
   if key == "return" then
     monster.go(route.tiles)
   elseif move then
@@ -34,6 +58,13 @@ function love.keypressed(key)
 end
 
 function love.mousepressed(px, py, button)
+  if watch.open then
+    if button == 1 and watch.tapped(px, py) then
+      chosen, watch.open = watch.current(), false
+      restart()
+    end
+    return
+  end
   if enemy.hp == 0 or monster.hp == 0 then return end
   if monster.busy() then return end
   if button == 1 then
@@ -46,6 +77,7 @@ end
 
 function love.draw()
   love.graphics.clear(0.55, 0.5, 0.6)
+  if watch.open then watch.draw() return  end
   grid.draw()
   for i, tile in ipairs(route.tiles) do
     grid.hl(tile.col, tile.row)
@@ -61,22 +93,50 @@ function love.draw()
     love.graphics.print("Energy: " .. route.energy - route.used(), 20, 20)
   local x = grid.x + (monster.col - 1) * grid.size + 30
   local y = grid.y + (monster.row - 1) * grid.size + 30
-  love.graphics.setColor(0.2, 0.3, 0.8)
+  love.graphics.setColor(chosen.color)
   love.graphics.circle("fill", x, y, 20)
   love.graphics.print(monster.action or "", x - 15, y - 45)
 
   local ex = grid.x + (enemy.col - 1) * grid.size + 30
   local ey = grid.y + (enemy.row - 1) * grid.size + 30
   love.graphics.setColor(0.7, 0.1, 0.1)
+
   if enemy.hp > 0 then love.graphics.circle("fill", ex, ey, 20) end
   love.graphics.print("Enemy HP: " .. enemy.hp, 20, 40)
   love.graphics.print("Your HP: " .. monster.hp, 20, 60)
+
+  if not monster.busy() and enemy.hp > 0 then
+    love.graphics.setColor(0.7, 0.1, 0.1)
+    local col, row = enemy.col, enemy.row
+    for i, tile in ipairs(route.tiles) do
+      col, row = enemy.next(col, row, tile)
+      local x = grid.x + (col - 1) * grid.size
+      local y = grid.y + (row - 1) * grid.size
+      love.graphics.print(i, x+4 + (i - 1)* 9, y + 20)
+    end
+  end
+
+  love.graphics.setColor(0, 0, 0)
+  for i, id in ipairs(chosen.moves) do
+    local m = moves[id]
+    love.graphics.print(i .. ". " .. m.name .. " (" .. m.cost .. ")", 20, 80 + i * 20)
+  end --this is for showing the choices
+
+  love.graphics.setColor(0, 0, 0)
+  love.graphics.print("Level " .. level, 700, 20)
+  if enemy.hp == 0 and level < #levels then
+    love.graphics.print("Press N for the next fight", 320, 80)
+  end --level
+  
   if enemy.hp == 0 then
     love.graphics.print("You win!!", 360, 60)
-
   elseif monster.hp == 0 then
     love.graphics.print("You lose!!!", 360, 60)
   end
+end
+
+function love.wheelmoved(x, y)
+  if watch.open and y ~= 0 then watch.turn(y > 0 and -1 or 1) end
 end
 
 --to check--- faahhhh ddddd idk iis my name,, my job is to make gams, also ps. i am a worm

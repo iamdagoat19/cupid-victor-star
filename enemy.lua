@@ -12,17 +12,25 @@ local function sign(n)
   return 0
 end
 
+function enemy.next(col, row, target)
+  local dc, dr = target.col - col, target.row - row
+  if math.abs(dc) + math.abs(dr) >  1 then
+    if math.abs(dc) > math.abs(dr) then
+      col = col + sign(dc)
+    else
+      row = row + sign(dr)
+    end
+  end
+  return col, row
+end
+
 function enemy.step(target)
   if enemy.hp <= 0 then return end
-  local dc, dr = target.col - enemy.col, target.row -enemy.row
-  if math.abs(dc) + math.abs(dr) > 1 then
-    if math.abs(dc) > math.abs(dr) then
-      enemy.col = enemy.col + sign(dc)
-    else
-      enemy.row = enemy.row + sign(dr)
-    end
+  local dist = math.abs(target.col - enemy.col) + math.abs(target.row - enemy.row)
+  if dist > 1 then
+    enemy.col, enemy.row = enemy.next(enemy.col, enemy.row, target)
   elseif target.action ~= "Guard" then
-    target.hp = math.max(target.hp - 2, 0)
+    target.hp = math.max(target.hp - enemy.damage, 0)
   end
 end
 
