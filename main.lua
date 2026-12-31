@@ -15,7 +15,14 @@ function love.update(dt)
   end
 end
 
+local function restart()
+  monster.col, monster.row, monster.hp = 1, 3,10
+  enemy.col, enemy.row, enemy.hp = 6, 3, 10
+  route.clear(monster.col, monster.row)  
+end
+
 function love.keypressed(key)
+  if key == "r" and not monster.busy() then restart() return end
   if enemy.hp == 0 or monster.hp == 0 then return end
   if monster.busy() then return end
   local move = moves[tonumber(key)]
