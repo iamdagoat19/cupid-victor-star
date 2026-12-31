@@ -39,7 +39,31 @@ local function restart()
   route.clear(monster.col, monster.row)
 end
 
+local title, muted = true, false
+local bigFont = love.graphics.newFont(48)
+
+  local function drawTitle() -- planned on making a shrot fomr, but no
+  local normal = love.graphics.getFont()
+  love.graphics.setColor(1, 1, 1)
+  love.graphics.setFont(bigFont)
+  love.graphics.printf("Victor Star", 0, 150, 800, "center")
+  love.graphics.setFont(normal)
+  love.graphics.printf("Click the tiles to draw. Press 1-3 to add moves. \nR: retry T: watch", 0, 280, 800, "center")
+  love.graphics.printf("Press Enter to Start", 0, 400, 800, "center")
+  end
+
+local function MBt()
+  love.graphics.setColor(0.15, 0.15, 0.18)
+  love.graphics.rectangle("fill", 680, 550, 100, 35)
+  love.graphics.setColor(1, 1, 1)
+  love.graphics.printf(muted and "Music: off" or "Music: on", 680, 560, 100, "center")
+end
+
 function love.keypressed(key)
+  if  title then
+    if key == "return" then title = false end
+    return
+  end
   if watch.open then
     if key == "left" then watch.turn(-1) end
     if key == "right" then watch.turn(1) end
@@ -64,6 +88,12 @@ function love.keypressed(key)
 end
 
 function love.mousepressed(px, py, button)
+  if button == 1 and px >= 680 and px <= 780 and py >= 550 and py <= 585 then
+    muted = not muted
+    love.audio.setVolume(muted and 0 or 1)
+    return
+  end
+  if title then return end
   if watch.open then
     if button == 1 and watch.tapped(px, py) then
       chosen, watch.open = watch.current(), false
@@ -83,7 +113,8 @@ end
 
 function love.draw()
   love.graphics.clear(0.55, 0.5, 0.6)
-  if watch.open then watch.draw() return  end
+  if title then drawTitle() MBt() return end
+  if watch.open then watch.draw() MBt() return end
   grid.draw() --grid, hl
   for i, tile in ipairs(route.tiles) do
     grid.hl(tile.col, tile.row)
@@ -145,10 +176,12 @@ function love.draw()
   elseif monster.hp == 0 then
     love.graphics.print("You lose!!!", 360, 60)
   end
+  MBt()
 end
 
 function love.wheelmoved(x, y)
   if watch.open and y ~= 0 then watch.turn(y > 0 and -1 or 1) end
+  if not title and watch.open and y ~= 0 then watch.turn(y > 0 and -1 or 1) end
 end
 
 --to check--- faahhhh ddddd idk iis my name,, my job is to make gams, also ps. i am a worm
